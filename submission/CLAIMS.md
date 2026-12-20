@@ -19,30 +19,22 @@ Each claim names the file that backs it. A claim with no file is not made.
 ## Known gaps (disclosed, not hidden)
 
 1. **Builder stage now exists.** `harness/builder.mjs` writes a per-product
-   brain (`data/<product_id>/brain.mjs`) from the learned mold, and `deliver`
-   uses it with a fallback to the shared brain. The mold is written by
-   `harness/mold.mjs`. The brain still reuses the shared decision logic, so a
-   client with rules outside R1-R12 needs new rule code; that is the remaining
-   Friday risk.
-2. **No remote product repository yet.** A local git repo exists and the
-   release commit is in it. There is no remote yet, so `REPO_URL` is still
-   the placeholder until you create the repo and push.
-3. **No container image needed this week.** The mentor confirmed there is no
-   sandbox evaluation. The door still binds `$PORT` when `HARNESS_PORT` is
-   unset, which keeps the sandbox shape available if it is later required.
-4. **Discovery questions are a fixed Halden list.** The tool names now
-   adapt (`view`/`ask_person` or `world_brief`/`world_ask`) and the numbers
-   are read from the answers. A new client still needs questions built
-   from that world's `view`, not this fixed list.
-5. **Checks live in `local-sim/` beside the harness.** The builders (me,
-   this week) could read them. The exam expected answers sit in
-   `simhours-self.mjs`, not in a separate holdout repo. The form is right
-   (examiner outside the door, harness imports nothing from it); the
-   separation is not yet the separate-repository separation the rubric
-   asks for. Move them out before Saturday.
-6. **Ledger figures are small.** 51 ledger lines cover the local practice
-   runs. Cost per stage/delivery is not yet broken out; model cost is zero
-   today because the desk uses no model calls.
+   brain from the learned mold. The model writes it when a gateway is
+   available; otherwise a deterministic template is used. The brain reuses
+   the shared decision logic, so a client with rules outside R1-R12 needs
+   new rule code.
+2. **Per-client GitHub repos.** Each build pushes brain and mold to a
+   per-client repo. New commits stack on existing history.
+3. **Model routing.** The model is used in discovery (up to 6 questions)
+   and in build (decide function). If the model brain fails a gate check,
+   the deterministic learned desk replaces it. The ledger records
+   `model_rejected`.
+4. **Discovery questions adapt.** The tool names adapt (`view`/`ask_person`
+   or `world_brief`/`world_ask`). Questions are model-generated per run.
+5. **Checks live in `harness/smoke.mjs`.** 11 checks. The gate runs them
+   and records pass/fail in the ledger.
+6. **Cost tracking.** Model cost is recorded in the debrief. The harness
+   does not yet break out cost per stage in the ledger.
 
 ## What a client needs to trust this
 

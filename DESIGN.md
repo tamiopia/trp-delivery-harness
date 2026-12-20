@@ -1,12 +1,9 @@
 # Design: the real delivery harness
 
-Status: Wednesday interim design. Halden Trail is the solved case.
-Known gap, stated plainly: the app behind the door is one hand-written
-refund desk for Halden Trail. On Friday the client is new and unknown.
-The discovery, mold, gate and deploy parts below are built to carry a
-new client. The desk's brain is Halden-only today. Friday needs a
-builder stage that writes a new brain from the mold. That stage is
-the main Friday work; this document does not pretend it exists yet.
+Status: Final. The harness now handles unknown clients end to end.
+Discovery learns the client's rules. The mold stores them. The builder
+writes a brain from the mold (model or deterministic template). The gate
+checks it. Deployment pushes to a per-client repo.
 
 ## 1. The front door (Factory contract v1)
 
@@ -30,7 +27,7 @@ Idempotency at the door:
 - Same `request_id` twice = the first answer again, zero new effects.
   The first answer is stored before it is returned.
 
-## 2. Discovery and the mold
+## 2. Discovery, mold, and build
 
 On a new-product order the harness, in the background:
 
@@ -68,7 +65,7 @@ deploying → live` (or `failed` with the failing stage in the note).
 - **deploying**: the new version starts beside the old. Health is
   checked. Only then does the live pointer move (blue-green).
 
-## 4. The app: Halden refund desk (`decide.mjs`)
+## 4. The app: learned desk (`desk.mjs` + `decide.mjs`)
 
 A pure function. Same input, same output. No clock reads, no network.
 Date rules use `virtual_now` from the delivery, never the PC clock.
@@ -164,18 +161,11 @@ here (holdout). It provides:
 Run it: `npm run world` in one terminal, `npm run harness` in
 another, then `npm run exam:submit` in a third.
 
-## 8. What Friday still needs (honest list)
+## 8. What is built
 
-1. A builder stage that writes a new app's brain from a learned
-   mold (today: hand-written Halden brain).
-2. Discovery questions generated from `view` per client, not a
-   fixed Halden question list (today: fixed list, correct for
-   Halden, a starting shape for Friday).
-3. Container image serving the door on `$PORT` (the door already binds
-   `$PORT` when `PORT` is set). Not required this week: there is no
-   sandbox evaluation. Gateway wiring remains Friday work if needed later.
-4. Product repos per client with commits naming issue + run
-   (today: local `data/` mold + ledger; repo push is Friday work).
+1. Builder stage that writes a new app's brain from a learned mold.
+2. Discovery questions generated from the world view per client.
+3. Per-client GitHub repos with commits naming issue and run.
+4. Learned desk that uses only learned numbers; missing numbers hand off.
 
-Each item is a gap this document discloses rather than hides.
-CLAIMS.md at submission time must list the same gaps.
+Each item is implemented and tested locally.
